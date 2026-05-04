@@ -237,6 +237,23 @@ export class EditorStoreService {
       errors.push('GND symbol must be connected to at least one wire.');
     }
 
+    // 未接続ピンの確認（受動素子と VDC は両端子必須）
+    const connectedPins = this.getConnectedPins();
+    for (const component of this._schematic().components) {
+      if (component.type === 'gnd') continue;
+
+      const bothPinsRequired = ['resistor', 'capacitor', 'inductor', 'vdc'].includes(component.type);
+      if (bothPinsRequired && component.pins.length > 0) {
+        const connectedCount = component.pins.filter((pin) =>
+          Array.from(connectedPins).some((p) => p.componentId === component.id && p.pinId === pin.id)
+        ).length;
+
+        if (connectedCount < component.pins.length) {
+          errors.push(`${component.ref}: not all pins are connected (${connectedCount}/${component.pins.length}).`);
+        }
+      }
+    }
+
     return {
       valid: errors.length === 0,
       errors

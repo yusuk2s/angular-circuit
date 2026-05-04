@@ -33,8 +33,10 @@ export class EditorPageComponent {
     this.toolMode.set('select');
     this.store.cancelWire();
 
-    const x = 240 + (this.spawnIndex % 5) * 140;
-    const y = 120 + Math.floor(this.spawnIndex / 5) * 140;
+    // すべてのコンポーネントを同一水平ラインに配置（y=120）
+    // これにより vdc（縦向き）と resistor（横向き）が自然に繋がる
+    const x = 240 + this.spawnIndex * 140;
+    const y = 120;
     this.spawnIndex += 1;
 
     this.store.addComponent(type, { x, y });
