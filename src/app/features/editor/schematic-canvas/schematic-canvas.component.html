@@ -81,6 +81,17 @@
           <line x1="-5" y1="12" x2="5" y2="12" [attr.stroke]="symbolStroke(component.type)" stroke-width="3" />
         }
 
+        @if (!isLegacySymbol(component.type)) {
+          <image
+            x="-48"
+            y="-48"
+            width="96"
+            height="96"
+            [attr.href]="symbolPreview(component.type)"
+            preserveAspectRatio="xMidYMid meet"
+          />
+        }
+
         @for (pin of component.pins; track pin.id) {
           <circle
             [attr.cx]="pin.offsetX"

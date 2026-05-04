@@ -51,6 +51,16 @@ describe('EditorStoreService', () => {
       expect(c.x % 20).toBe(0);
       expect(c.y % 20).toBe(0);
     });
+
+    it('ダイオードの参照記号は D1 になる', () => {
+      store.addComponent('diode', { x: 200, y: 100 });
+      expect(store.schematic().components[0].ref).toBe('D1');
+    });
+
+    it('BJT の参照記号は Q1 になる', () => {
+      store.addComponent('bjt', { x: 200, y: 100 });
+      expect(store.schematic().components[0].ref).toBe('Q1');
+    });
   });
 
   describe('RLC 直列回路の組み立て', () => {
@@ -60,27 +70,31 @@ describe('EditorStoreService', () => {
       store.addComponent('resistor', { x: 220, y: 0 });
       store.addComponent('inductor', { x: 380, y: 0 });
       store.addComponent('capacitor', { x: 540, y: 0 });
-      store.addComponent('gnd', { x: 80, y: 88 });
+      store.addComponent('gnd', { x: 80, y: 100 });
+      store.addComponent('gnd', { x: 580, y: 40 });
       // 配線: 3 本
       store.beginWire({ x: 80, y: 0 });
       store.commitWire({ x: 180, y: 0 });
       store.beginWire({ x: 260, y: 0 });
       store.commitWire({ x: 340, y: 0 });
       store.beginWire({ x: 420, y: 0 });
-      store.commitWire({ x: 505, y: 0 });
+      store.commitWire({ x: 500, y: 0 });
+      store.beginWire({ x: 80, y: 80 });
+      store.commitWire({ x: 80, y: 100 });
+      store.beginWire({ x: 580, y: 0 });
+      store.commitWire({ x: 580, y: 20 });
     });
 
     it('5 個の部品が配置される', () => {
-      expect(store.schematic().components.length).toBe(5);
+      expect(store.schematic().components.length).toBe(6);
     });
 
-    it('3 本の配線が追加される', () => {
-      expect(store.schematic().wires.length).toBe(3);
+    it('配線が追加される', () => {
+      expect(store.schematic().wires.length).toBe(5);
     });
 
     it('GND を含むためバリデーションが通る', () => {
       const result = store.validateForExport();
-      // GND あり + 各値あり → valid
       expect(result.valid).toBe(true);
     });
 
@@ -97,26 +111,30 @@ describe('EditorStoreService', () => {
   describe('RLC 並列回路の組み立て', () => {
     beforeEach(() => {
       store.addComponent('vdc', { x: 80, y: 35 });
-      store.addComponent('gnd', { x: 80, y: 88 });     // V1.n → node 0
+      store.addComponent('gnd', { x: 80, y: 100 });     // V1.n → node 0
       store.addComponent('resistor', { x: 220, y: 0 });
       store.addComponent('inductor', { x: 220, y: 80 });
       store.addComponent('capacitor', { x: 220, y: 160 });
-      store.addComponent('gnd', { x: 260, y: 18 });    // 右レール → node 0
+      store.addComponent('gnd', { x: 260, y: 40 });    // 右レール → node 0
       // 左レール (V1.p → 各 pin1)
       store.beginWire({ x: 80, y: 0 }); store.commitWire({ x: 180, y: 0 });
       store.beginWire({ x: 80, y: 0 }); store.commitWire({ x: 180, y: 80 });
-      store.beginWire({ x: 80, y: 0 }); store.commitWire({ x: 185, y: 160 });
+      store.beginWire({ x: 80, y: 0 }); store.commitWire({ x: 180, y: 160 });
       // 右レール (各 pin2 統合)
       store.beginWire({ x: 260, y: 0 }); store.commitWire({ x: 260, y: 80 });
-      store.beginWire({ x: 260, y: 0 }); store.commitWire({ x: 255, y: 160 });
+      store.beginWire({ x: 260, y: 0 }); store.commitWire({ x: 260, y: 160 });
+      // 電源下端とGND
+      store.beginWire({ x: 80, y: 80 }); store.commitWire({ x: 80, y: 100 });
+      // 右レールとGND
+      store.beginWire({ x: 260, y: 0 }); store.commitWire({ x: 260, y: 20 });
     });
 
     it('6 個の部品が配置される', () => {
       expect(store.schematic().components.length).toBe(6);
     });
 
-    it('5 本の配線が追加される', () => {
-      expect(store.schematic().wires.length).toBe(5);
+    it('配線が追加される', () => {
+      expect(store.schematic().wires.length).toBe(7);
     });
 
     it('GND が複数あってもバリデーションが通る', () => {
@@ -190,6 +208,21 @@ describe('EditorStoreService', () => {
       expect(store.schematic().components.length).toBe(1);
       expect(store.schematic().components[0].type).toBe('capacitor');
       expect(store.selectedComponent()).toBeNull();
+    });
+  });
+
+  describe('拡張素子の接続検証', () => {
+    it('BJT で未接続ピンがあると valid=false になる', () => {
+      store.addComponent('bjt', { x: 220, y: 120 });
+      store.addComponent('gnd', { x: 180, y: 158 });
+
+      // bjt の c ピンのみ接続
+      store.beginWire({ x: 180, y: 100 });
+      store.commitWire({ x: 180, y: 140 });
+
+      const result = store.validateForExport();
+      expect(result.valid).toBe(false);
+      expect(result.errors.some((error) => error.includes('not all pins are connected'))).toBe(true);
     });
   });
 });

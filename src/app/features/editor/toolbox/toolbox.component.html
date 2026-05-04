@@ -21,20 +21,33 @@
     </div>
   </section>
 
-  <section class="group">
+  <section class="group symbols-group">
     <h2>Symbols</h2>
-    <div class="symbol-grid">
-      @for (symbol of symbols; track symbol.type) {
-      <button
-        type="button"
-        class="symbol-btn"
-        [disabled]="symbol.type === 'gnd' && hasGnd()"
-        [attr.aria-label]="symbol.label"
-        [title]="symbol.type === 'gnd' && hasGnd() ? 'GND already placed' : symbol.label"
-        (click)="addSymbol.emit(symbol.type)"
-      >
-        <img [src]="symbol.previewImage" [alt]="symbol.label" width="56" height="32" />
-      </button>
+    <input
+      type="search"
+      class="symbol-filter"
+      placeholder="Filter symbols"
+      aria-label="Filter symbols"
+      [value]="symbolFilter()"
+      (input)="updateSymbolFilter($any($event.target).value)"
+    />
+    <div class="symbol-scroll">
+      <div class="symbol-grid">
+        @for (symbol of filteredSymbols(); track symbol.type) {
+        <button
+          type="button"
+          class="symbol-btn"
+          [disabled]="symbol.type === 'gnd' && hasGnd()"
+          [attr.aria-label]="symbol.label"
+          [title]="symbol.type === 'gnd' && hasGnd() ? 'GND already placed' : symbol.label"
+          (click)="addSymbol.emit(symbol.type)"
+        >
+          <img [src]="symbol.previewImage" [alt]="symbol.label" width="56" height="32" />
+        </button>
+        }
+      </div>
+      @if (filteredSymbols().length === 0) {
+        <p class="empty">No symbols found.</p>
       }
     </div>
   </section>

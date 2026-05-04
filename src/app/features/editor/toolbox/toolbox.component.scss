@@ -22,6 +22,13 @@
   color: var(--text-muted);
 }
 
+.symbols-group {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  max-height: 56dvh;
+  min-height: 0;
+}
+
 button {
   border: 1px solid var(--panel-border);
   background: white;
@@ -60,6 +67,28 @@ button:hover {
   box-shadow: 0 1px 4px rgba(15, 57, 99, 0.15);
 }
 
+.symbol-filter {
+  width: 100%;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: var(--text-main);
+  background: #ffffff;
+}
+
+.symbol-filter:focus {
+  outline: 2px solid rgba(15, 79, 120, 0.2);
+  border-color: #8bb0c9;
+}
+
+.symbol-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  max-height: 100%;
+  padding-right: 0.2rem;
+}
+
 .symbol-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -90,4 +119,10 @@ button:hover {
 .symbol-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.empty {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }

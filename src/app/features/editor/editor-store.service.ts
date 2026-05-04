@@ -257,13 +257,12 @@ export class EditorStoreService {
       errors.push('GND symbol must be connected to at least one wire.');
     }
 
-    // 未接続ピンの確認（受動素子と VDC は両端子必須）
+    // 未接続ピンの確認（GND 以外は定義された全ピンの接続を要求）
     const connectedPins = this.getConnectedPins();
     for (const component of this._schematic().components) {
       if (component.type === 'gnd') continue;
 
-      const bothPinsRequired = ['resistor', 'capacitor', 'inductor', 'vdc'].includes(component.type);
-      if (bothPinsRequired && component.pins.length > 0) {
+      if (component.pins.length > 0) {
         const connectedCount = component.pins.filter((pin) =>
           Array.from(connectedPins).some((p) => p.componentId === component.id && p.pinId === pin.id)
         ).length;

@@ -14,20 +14,27 @@ export class NetlistExportService {
       if (component.type === 'gnd') {
         continue;
       }
-      const pins = component.pins.map((pin) => ({
-        name: pin.name,
-        point: {
-          x: component.x + pin.offsetX,
-          y: component.y + pin.offsetY
-        }
-      }));
+      const pins = component.pins.map((pin) => {
+        const rotated = this.getRotatedPinOffset(pin.offsetX, pin.offsetY, component.rotation);
+        return {
+          name: pin.name,
+          point: {
+            x: component.x + rotated.x,
+            y: component.y + rotated.y
+          }
+        };
+      });
+      const nodes = pins.map((pin) => nodeResolver(pin.point));
 
-      const n1 = nodeResolver(pins[0]?.point);
-      const n2 = nodeResolver(pins[1]?.point);
-
-      if (!n1 || !n2) {
+      if (nodes.some((node) => !node)) {
         continue;
       }
+
+      const resolvedNodes = nodes as string[];
+      const n1 = resolvedNodes[0];
+      const n2 = resolvedNodes[1];
+      const n3 = resolvedNodes[2];
+      const n4 = resolvedNodes[3];
 
       if (component.type === 'resistor') {
         lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
@@ -37,6 +44,40 @@ export class NetlistExportService {
         lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
       } else if (component.type === 'vdc') {
         lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
+      } else if (component.type === 'idc') {
+        lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
+      } else if (component.type === 'diode') {
+        lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
+      } else if (component.type === 'cccs') {
+        lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
+      } else if (component.type === 'ccvs') {
+        lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
+      } else if (component.type === 'behavioral') {
+        lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
+      } else if (component.type === 'jfet') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${component.value}`);
+      } else if (component.type === 'bjt') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${component.value}`);
+      } else if (component.type === 'mesfet') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${component.value}`);
+      } else if (component.type === 'mosfet') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${n4} ${component.value}`);
+      } else if (component.type === 'vcvs') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${n4} ${component.value}`);
+      } else if (component.type === 'vccs') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${n4} ${component.value}`);
+      } else if (component.type === 'sw-v') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${n4} ${component.value}`);
+      } else if (component.type === 'sw-i') {
+        lines.push(`${component.ref} ${n1} ${n2} ${component.value}`);
+      } else if (component.type === 'tline-lossless') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${n4} ${component.value}`);
+      } else if (component.type === 'tline-lossy') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${n4} ${component.value}`);
+      } else if (component.type === 'urc') {
+        lines.push(`${component.ref} ${n1} ${n2} ${n3} ${component.value}`);
+      } else if (component.type === 'subckt') {
+        lines.push(`${component.ref} ${resolvedNodes.join(' ')} ${component.value}`);
       }
     }
 
@@ -79,7 +120,8 @@ export class NetlistExportService {
 
     for (const component of schematic.components) {
       for (const pin of component.pins) {
-        const key = this.key({ x: component.x + pin.offsetX, y: component.y + pin.offsetY });
+        const rotated = this.getRotatedPinOffset(pin.offsetX, pin.offsetY, component.rotation);
+        const key = this.key({ x: component.x + rotated.x, y: component.y + rotated.y });
         find(key);
       }
     }
@@ -95,7 +137,8 @@ export class NetlistExportService {
       if (!pin) {
         continue;
       }
-      const k = this.key({ x: component.x + pin.offsetX, y: component.y + pin.offsetY });
+      const rotated = this.getRotatedPinOffset(pin.offsetX, pin.offsetY, component.rotation);
+      const k = this.key({ x: component.x + rotated.x, y: component.y + rotated.y });
       groupToNode.set(find(k), '0');
     }
 
@@ -120,5 +163,15 @@ export class NetlistExportService {
 
   private key(point: Point): string {
     return `${point.x},${point.y}`;
+  }
+
+  private getRotatedPinOffset(offsetX: number, offsetY: number, rotation: number): { x: number; y: number } {
+    const rad = (rotation * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    return {
+      x: Math.round(offsetX * cos - offsetY * sin),
+      y: Math.round(offsetX * sin + offsetY * cos)
+    };
   }
 }

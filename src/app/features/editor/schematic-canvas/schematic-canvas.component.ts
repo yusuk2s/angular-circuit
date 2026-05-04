@@ -1,6 +1,7 @@
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 
 import { CircuitComponent, Point, Schematic, SymbolType } from '../../../core/models/circuit.model';
+import { getSymbolBlueprint } from '../../../core/models/symbol.model';
 import { ToolMode } from '../toolbox/toolbox.component';
 
 @Component({
@@ -115,6 +116,14 @@ export class SchematicCanvasComponent {
       default:
         return '#283447';
     }
+  }
+
+  isLegacySymbol(type: SymbolType): boolean {
+    return type === 'resistor' || type === 'capacitor' || type === 'inductor' || type === 'vdc' || type === 'gnd';
+  }
+
+  symbolPreview(type: SymbolType): string {
+    return getSymbolBlueprint(type).previewImage;
   }
 
   isSelected(component: CircuitComponent): boolean {

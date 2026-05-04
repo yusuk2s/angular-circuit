@@ -262,6 +262,92 @@ describe('NetlistExportService', () => {
     });
   });
 
+  describe('拡張素子の netlist 出力', () => {
+    it('D, Q, I をそれぞれ正しい接頭辞で出力する', () => {
+      const schematic: Schematic = {
+        components: [
+          {
+            id: 'I1', type: 'idc', ref: 'I1', value: 'DC 1m', x: 100, y: 100, rotation: 0,
+            pins: [
+              makePin('I1-P', 'I1', { name: 'p', offsetX: 0, offsetY: -40 }),
+              makePin('I1-N', 'I1', { name: 'n', offsetX: 0, offsetY: 40 })
+            ]
+          },
+          {
+            id: 'D1', type: 'diode', ref: 'D1', value: 'DMOD', x: 220, y: 60, rotation: 0,
+            pins: [
+              makePin('D1-A', 'D1', { name: 'a', offsetX: -40, offsetY: 0 }),
+              makePin('D1-K', 'D1', { name: 'k', offsetX: 40, offsetY: 0 })
+            ]
+          },
+          {
+            id: 'Q1', type: 'bjt', ref: 'Q1', value: 'QMOD', x: 360, y: 80, rotation: 0,
+            pins: [
+              makePin('Q1-C', 'Q1', { name: 'c', offsetX: -40, offsetY: -20 }),
+              makePin('Q1-B', 'Q1', { name: 'b', offsetX: -40, offsetY: 20 }),
+              makePin('Q1-E', 'Q1', { name: 'e', offsetX: 40, offsetY: 0 })
+            ]
+          },
+          {
+            id: 'G0', type: 'gnd', ref: '0', value: '0', x: 100, y: 160, rotation: 0,
+            pins: [makePin('G0-P', 'G0', { name: '0', offsetX: 0, offsetY: -20 })]
+          }
+        ],
+        wires: [
+          { id: 'W1', from: { x: 100, y: 60 }, to: { x: 180, y: 60 } },
+          { id: 'W2', from: { x: 260, y: 60 }, to: { x: 320, y: 60 } },
+          { id: 'W3', from: { x: 100, y: 140 }, to: { x: 320, y: 100 } },
+          { id: 'W4', from: { x: 320, y: 60 }, to: { x: 100, y: 140 } },
+          { id: 'W5', from: { x: 400, y: 80 }, to: { x: 100, y: 140 } }
+        ]
+      };
+
+      const netlist = service.toNgspiceNetlist(schematic, 'Extended Devices');
+      const lines = netlist.split('\n');
+      expect(lines.some((line) => /^I1\s/.test(line))).toBe(true);
+      expect(lines.some((line) => /^D1\s/.test(line))).toBe(true);
+      expect(lines.some((line) => /^Q1\s/.test(line))).toBe(true);
+    });
+
+    it('回転した部品でもノードが正しく解決される', () => {
+      const schematic: Schematic = {
+        components: [
+          {
+            id: 'R1', type: 'resistor', ref: 'R1', value: '1k', x: 200, y: 200, rotation: 90,
+            pins: [
+              makePin('R1-P1', 'R1', { name: '1', offsetX: -40, offsetY: 0 }),
+              makePin('R1-P2', 'R1', { name: '2', offsetX: 40, offsetY: 0 })
+            ]
+          },
+          {
+            id: 'V1', type: 'vdc', ref: 'V1', value: 'DC 5', x: 120, y: 200, rotation: 90,
+            pins: [
+              makePin('V1-P', 'V1', { name: 'p', offsetX: 0, offsetY: -40 }),
+              makePin('V1-N', 'V1', { name: 'n', offsetX: 0, offsetY: 40 })
+            ]
+          },
+          {
+            id: 'G1', type: 'gnd', ref: '0', value: '0', x: 120, y: 258, rotation: 0,
+            pins: [makePin('G1-P', 'G1', { name: '0', offsetX: 0, offsetY: -20 })]
+          }
+        ],
+        wires: [
+          { id: 'W1', from: { x: 160, y: 200 }, to: { x: 200, y: 160 } },
+          { id: 'W2', from: { x: 200, y: 240 }, to: { x: 120, y: 240 } }
+        ]
+      };
+
+      const netlist = service.toNgspiceNetlist(schematic, 'Rotation Aware');
+      const v1Line = netlist.split('\n').find((line) => line.startsWith('V1 '));
+      const r1Line = netlist.split('\n').find((line) => line.startsWith('R1 '));
+
+      expect(v1Line).toBeDefined();
+      expect(r1Line).toBeDefined();
+      expect(v1Line).toContain('0');
+      expect(r1Line).toContain('1k');
+    });
+  });
+
   describe('エクスポートバリデーション', () => {
     it('GND がなければ valid=false になる', () => {
       const schematic: Schematic = {

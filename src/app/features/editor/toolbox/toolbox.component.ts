@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 
 import { SymbolType } from '../../../core/models/circuit.model';
 import { SYMBOL_LIBRARY } from '../../../core/models/symbol.model';
@@ -19,4 +19,16 @@ export class ToolboxComponent {
   readonly addSymbol = output<SymbolType>();
 
   readonly symbols = SYMBOL_LIBRARY;
+  readonly symbolFilter = signal('');
+  readonly filteredSymbols = computed(() => {
+    const keyword = this.symbolFilter().trim().toLowerCase();
+    if (!keyword) {
+      return this.symbols;
+    }
+    return this.symbols.filter((symbol) => symbol.label.toLowerCase().includes(keyword));
+  });
+
+  updateSymbolFilter(value: string): void {
+    this.symbolFilter.set(value);
+  }
 }

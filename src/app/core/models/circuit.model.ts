@@ -1,4 +1,26 @@
-export type SymbolType = 'resistor' | 'capacitor' | 'inductor' | 'vdc' | 'gnd';
+export type SymbolType =
+  | 'resistor'
+  | 'capacitor'
+  | 'inductor'
+  | 'vdc'
+  | 'idc'
+  | 'vcvs'
+  | 'vccs'
+  | 'cccs'
+  | 'ccvs'
+  | 'behavioral'
+  | 'diode'
+  | 'bjt'
+  | 'jfet'
+  | 'mosfet'
+  | 'mesfet'
+  | 'sw-v'
+  | 'sw-i'
+  | 'tline-lossless'
+  | 'tline-lossy'
+  | 'urc'
+  | 'subckt'
+  | 'gnd';
 
 export interface Point {
   x: number;
