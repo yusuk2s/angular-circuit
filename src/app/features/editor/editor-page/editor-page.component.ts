@@ -29,6 +29,12 @@ export class EditorPageComponent {
   ) {}
 
   addSymbol(type: SymbolType): void {
+    // 1-2: GND は回路に1つのみ許容
+    if (type === 'gnd' && this.store.hasGnd()) {
+      this.status.set('GND already exists. Only one GND symbol is allowed per circuit.');
+      return;
+    }
+
     // ワイヤーモード中でも安全に素子を追加できるよう select モードへ戻す
     this.toolMode.set('select');
     this.store.cancelWire();
@@ -41,6 +47,13 @@ export class EditorPageComponent {
 
     this.store.addComponent(type, { x, y });
     this.status.set(`${type} added.`);
+  }
+
+  onValueChanged(value: string): void {
+    // 1-4: 値編集時にステータスバーへフィードバック
+    this.store.updateSelectedValue(value);
+    const ref = this.store.selectedComponent()?.ref ?? '';
+    this.status.set(`${ref} value updated to "${value}".`);
   }
 
   setTool(mode: ToolMode): void {

@@ -43,6 +43,8 @@ export class EditorStoreService {
   readonly canUndo = computed(() => this._undoStack().length > 0);
   readonly canRedo = computed(() => this._redoStack().length > 0);
 
+  readonly hasGnd = computed(() => this._schematic().components.some((c) => c.type === 'gnd'));
+
   addComponent(type: SymbolType, raw: Point): void {
     const point = this.snap(raw);
     const blueprint = getSymbolBlueprint(type);

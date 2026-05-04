@@ -7,6 +7,9 @@
   <aside class="left">
     <app-toolbox
       [activeTool]="toolMode()"
+      [canUndo]="store.canUndo()"
+      [canRedo]="store.canRedo()"
+      [hasGnd]="store.hasGnd()"
       (chooseTool)="setTool($event)"
       (addSymbol)="addSymbol($event)"
       (exportNetlist)="exportNetlist()"
@@ -36,7 +39,7 @@
   <aside class="right">
     <app-properties-panel
       [selected]="store.selectedComponent()"
-      (valueChanged)="store.updateSelectedValue($event)"
+      (valueChanged)="onValueChanged($event)"
       (rotate)="store.rotateSelected()"
       (delete)="store.deleteSelected()"
     />

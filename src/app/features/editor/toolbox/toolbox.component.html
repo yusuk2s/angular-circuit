@@ -12,7 +12,12 @@
   <section class="group">
     <h2>Symbols</h2>
     @for (symbol of symbols; track symbol.type) {
-      <button type="button" (click)="addSymbol.emit(symbol.type)">
+      <button
+        type="button"
+        [disabled]="symbol.type === 'gnd' && hasGnd()"
+        [title]="symbol.type === 'gnd' && hasGnd() ? 'GND already placed' : ''"
+        (click)="addSymbol.emit(symbol.type)"
+      >
         {{ symbol.label }}
       </button>
     }
@@ -26,7 +31,7 @@
   </section>
 
   <section class="group row">
-    <button type="button" (click)="undo.emit()">Undo</button>
-    <button type="button" (click)="redo.emit()">Redo</button>
+    <button type="button" [disabled]="!canUndo()" (click)="undo.emit()">Undo</button>
+    <button type="button" [disabled]="!canRedo()" (click)="redo.emit()">Redo</button>
   </section>
 </div>

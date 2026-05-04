@@ -13,6 +13,9 @@ export type ToolMode = 'select' | 'wire';
 })
 export class ToolboxComponent {
   readonly activeTool = input<ToolMode>('select');
+  readonly canUndo = input<boolean>(false);
+  readonly canRedo = input<boolean>(false);
+  readonly hasGnd = input<boolean>(false);
 
   readonly chooseTool = output<ToolMode>();
   readonly addSymbol = output<SymbolType>();
