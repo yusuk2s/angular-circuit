@@ -26,9 +26,11 @@
         [attr.y1]="wire.from.y"
         [attr.x2]="wire.to.x"
         [attr.y2]="wire.to.y"
-        stroke="#0369a1"
+        [attr.stroke]="isWireSelected(wire.id) ? '#f59e0b' : '#0369a1'"
         stroke-width="3"
         stroke-linecap="round"
+        [style.cursor]="'pointer'"
+        (click)="wireSelected.emit(wire.id)"
       />
     }
 
@@ -84,7 +86,7 @@
             [attr.cx]="pin.offsetX"
             [attr.cy]="pin.offsetY"
             r="4"
-            fill="#16746f"
+            [attr.fill]="pinColor(component, pin)"
           />
         }
 

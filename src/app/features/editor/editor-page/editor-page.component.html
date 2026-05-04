@@ -21,10 +21,13 @@
     <app-schematic-canvas
       [schematic]="store.schematic()"
       [selectedComponentId]="store.selectedComponentId()"
+      [selectedWireId]="store.selectedWireId()"
       [wireStart]="store.wireStart()"
       [toolMode]="toolMode()"
+      [connectedPins]="connectedPinsSignal()"
       (canvasAction)="onCanvasAction($event)"
       (componentSelected)="store.selectComponent($event)"
+      (wireSelected)="store.selectWire($event)"
       (componentMoved)="onComponentMove($event)"
       (componentMoveCompleted)="onComponentMoveCompleted()"
     />

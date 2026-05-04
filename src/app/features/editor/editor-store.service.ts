@@ -24,6 +24,7 @@ export class EditorStoreService {
 
   private readonly _schematic = signal<Schematic>({ components: [], wires: [] });
   private readonly _selectedComponentId = signal<string | null>(null);
+  private readonly _selectedWireId = signal<string | null>(null);
   private readonly _wireStart = signal<Point | null>(null);
 
   private readonly _undoStack = signal<Snapshot[]>([]);
@@ -31,6 +32,7 @@ export class EditorStoreService {
 
   readonly schematic = this._schematic.asReadonly();
   readonly selectedComponentId = this._selectedComponentId.asReadonly();
+  readonly selectedWireId = this._selectedWireId.asReadonly();
   readonly wireStart = this._wireStart.asReadonly();
 
   readonly selectedComponent = computed(() => {
@@ -56,6 +58,12 @@ export class EditorStoreService {
 
   selectComponent(id: string | null): void {
     this._selectedComponentId.set(id);
+    this._selectedWireId.set(null);
+  }
+
+  selectWire(id: string | null): void {
+    this._selectedWireId.set(id);
+    this._selectedComponentId.set(null);
   }
 
   updateSelectedValue(value: string): void {
@@ -102,16 +110,30 @@ export class EditorStoreService {
   }
 
   deleteSelected(): void {
-    const selectedId = this._selectedComponentId();
-    if (!selectedId) {
+    const selectedCompId = this._selectedComponentId();
+    const selectedWireId = this._selectedWireId();
+    if (!selectedCompId && !selectedWireId) {
       return;
     }
     this.pushUndo();
-    this._schematic.update((state) => ({
-      ...state,
-      components: state.components.filter((component) => component.id !== selectedId)
-    }));
+    this._schematic.update((state) => {
+      let updated = state;
+      if (selectedCompId) {
+        updated = {
+          ...updated,
+          components: updated.components.filter((c) => c.id !== selectedCompId)
+        };
+      }
+      if (selectedWireId) {
+        updated = {
+          ...updated,
+          wires: updated.wires.filter((w) => w.id !== selectedWireId)
+        };
+      }
+      return updated;
+    });
     this._selectedComponentId.set(null);
+    this._selectedWireId.set(null);
   }
 
   beginWire(point: Point): void {
@@ -204,8 +226,15 @@ export class EditorStoreService {
       }
     }
 
-    if (!this._schematic().components.some((component) => component.type === 'gnd')) {
-      errors.push('At least one GND symbol is required for ngspice export.');
+    // GND シンボルが必要
+    const hasGnd = this._schematic().components.some((component) => component.type === 'gnd');
+    if (!hasGnd) {
+      errors.push('GND symbol is required for ngspice export.');
+    }
+
+    // GND が接続されているか確認
+    if (hasGnd && !this.isGndConnected()) {
+      errors.push('GND symbol must be connected to at least one wire.');
     }
 
     return {
@@ -257,5 +286,42 @@ export class EditorStoreService {
   private pushUndo(): void {
     this._undoStack.update((stack) => [...stack, this.snapshot()]);
     this._redoStack.set([]);
+  }
+
+  /**
+   * すべての接続済みピン位置を返す
+   * ワイヤーの端点と一致するピンが「接続済み」と判定される
+   */
+  getConnectedPins(): Set<{ componentId: string; pinId: string }> {
+    const connected = new Set<{ componentId: string; pinId: string }>();
+    for (const wire of this._schematic().wires) {
+      for (const comp of this._schematic().components) {
+        for (const pin of comp.pins) {
+          const pinX = comp.x + pin.offsetX;
+          const pinY = comp.y + pin.offsetY;
+          if ((pinX === wire.from.x && pinY === wire.from.y) ||
+              (pinX === wire.to.x && pinY === wire.to.y)) {
+            connected.add({ componentId: comp.id, pinId: pin.id });
+          }
+        }
+      }
+    }
+    return connected;
+  }
+
+  /**
+   * GNDシンボルで実際に接続されているピンがあるか確認
+   */
+  isGndConnected(): boolean {
+    const connected = this.getConnectedPins();
+    const gndComponents = this._schematic().components.filter((c) => c.type === 'gnd');
+    for (const gnd of gndComponents) {
+      for (const pin of gnd.pins) {
+        if (Array.from(connected).some((p) => p.componentId === gnd.id && p.pinId === pin.id)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 }

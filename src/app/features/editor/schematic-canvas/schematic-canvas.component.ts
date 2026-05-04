@@ -12,11 +12,14 @@ import { ToolMode } from '../toolbox/toolbox.component';
 export class SchematicCanvasComponent {
   readonly schematic = input.required<Schematic>();
   readonly selectedComponentId = input<string | null>(null);
+  readonly selectedWireId = input<string | null>(null);
   readonly toolMode = input<ToolMode>('select');
   readonly wireStart = input<Point | null>(null);
+  readonly connectedPins = input<Set<{ componentId: string; pinId: string }> | null>(null);
 
   readonly canvasAction = output<Point>();
   readonly componentSelected = output<string>();
+  readonly wireSelected = output<string>();
   readonly componentMoved = output<{ id: string; point: Point }>();
   readonly componentMoveCompleted = output<void>();
 
@@ -104,6 +107,18 @@ export class SchematicCanvasComponent {
 
   isSelected(component: CircuitComponent): boolean {
     return component.id === this.selectedComponentId();
+  }
+
+  isWireSelected(wireId: string): boolean {
+    return wireId === this.selectedWireId();
+  }
+
+  pinColor(component: CircuitComponent, pin: { id: string }): string {
+    const connected = this.connectedPins();
+    if (connected && Array.from(connected).some((p) => p.componentId === component.id && p.pinId === pin.id)) {
+      return '#10b981'; // 接続済み = 緑
+    }
+    return '#9ca3af'; // 未接続 = グレー
   }
 
   pinPosition(component: CircuitComponent, pinIndex: number): Point {

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, computed, HostListener } from '@angular/core';
 
 import { NetlistExportService } from '../../../core/services/netlist-export.service';
 import { ProjectStorageService } from '../../../core/services/project-storage.service';
@@ -17,6 +17,8 @@ import { ToolMode, ToolboxComponent } from '../toolbox/toolbox.component';
 export class EditorPageComponent {
   readonly toolMode = signal<ToolMode>('select');
   readonly status = signal('Ready');
+
+  readonly connectedPinsSignal = computed(() => this.store.getConnectedPins());
 
   private spawnIndex = 0;
 
@@ -95,5 +97,10 @@ export class EditorPageComponent {
 
     this.store.loadSchematic(project.schematic);
     this.status.set(`Project loaded: ${project.title}`);
+  }
+
+  @HostListener('window:keydown.delete')
+  onDeleteKey(): void {
+    this.store.deleteSelected();
   }
 }
