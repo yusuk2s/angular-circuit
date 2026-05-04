@@ -4,19 +4,70 @@
     <p>ngspice-first graphical editor (MVP)</p>
   </header>
 
+  <section class="actionbar" aria-label="Project actions">
+    <button
+      type="button"
+      class="action-btn"
+      aria-label="Save local"
+      matTooltip="Save local"
+      matTooltipPosition="below"
+      (click)="saveProject()"
+    >
+      <mat-icon>save</mat-icon>
+    </button>
+    <button
+      type="button"
+      class="action-btn"
+      aria-label="Load local"
+      matTooltip="Load local"
+      matTooltipPosition="below"
+      (click)="loadProject()"
+    >
+      <mat-icon>folder_open</mat-icon>
+    </button>
+    <button
+      type="button"
+      class="action-btn"
+      aria-label="Download netlist"
+      matTooltip="Download netlist"
+      matTooltipPosition="below"
+      (click)="exportNetlist()"
+    >
+      <mat-icon>download</mat-icon>
+    </button>
+
+    <span class="spacer" aria-hidden="true"></span>
+
+    <button
+      type="button"
+      class="action-btn"
+      aria-label="Undo"
+      matTooltip="Undo"
+      matTooltipPosition="below"
+      [disabled]="!store.canUndo()"
+      (click)="store.undo()"
+    >
+      <mat-icon>undo</mat-icon>
+    </button>
+    <button
+      type="button"
+      class="action-btn"
+      aria-label="Redo"
+      matTooltip="Redo"
+      matTooltipPosition="below"
+      [disabled]="!store.canRedo()"
+      (click)="store.redo()"
+    >
+      <mat-icon>redo</mat-icon>
+    </button>
+  </section>
+
   <aside class="left">
     <app-toolbox
       [activeTool]="toolMode()"
-      [canUndo]="store.canUndo()"
-      [canRedo]="store.canRedo()"
       [hasGnd]="store.hasGnd()"
       (chooseTool)="setTool($event)"
       (addSymbol)="addSymbol($event)"
-      (exportNetlist)="exportNetlist()"
-      (saveProject)="saveProject()"
-      (loadProject)="loadProject()"
-      (undo)="store.undo()"
-      (redo)="store.redo()"
     />
   </aside>
 

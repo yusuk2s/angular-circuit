@@ -1,37 +1,41 @@
 <div class="toolbox">
   <section class="group">
     <h2>Tools</h2>
-    <button type="button" [class.active]="activeTool() === 'select'" (click)="chooseTool.emit('select')">
-      Select
-    </button>
-    <button type="button" [class.active]="activeTool() === 'wire'" (click)="chooseTool.emit('wire')">
-      Wire
-    </button>
+    <div class="switchbox" role="group" aria-label="Tool selector">
+      <button
+        type="button"
+        class="switch"
+        [class.active]="activeTool() === 'select'"
+        (click)="chooseTool.emit('select')"
+      >
+        Select
+      </button>
+      <button
+        type="button"
+        class="switch"
+        [class.active]="activeTool() === 'wire'"
+        (click)="chooseTool.emit('wire')"
+      >
+        Wire
+      </button>
+    </div>
   </section>
 
   <section class="group">
     <h2>Symbols</h2>
-    @for (symbol of symbols; track symbol.type) {
+    <div class="symbol-grid">
+      @for (symbol of symbols; track symbol.type) {
       <button
         type="button"
+        class="symbol-btn"
         [disabled]="symbol.type === 'gnd' && hasGnd()"
-        [title]="symbol.type === 'gnd' && hasGnd() ? 'GND already placed' : ''"
+        [attr.aria-label]="symbol.label"
+        [title]="symbol.type === 'gnd' && hasGnd() ? 'GND already placed' : symbol.label"
         (click)="addSymbol.emit(symbol.type)"
       >
-        {{ symbol.label }}
+        <img [src]="symbol.previewImage" [alt]="symbol.label" width="56" height="32" />
       </button>
-    }
-  </section>
-
-  <section class="group">
-    <h2>Project</h2>
-    <button type="button" (click)="saveProject.emit()">Save local</button>
-    <button type="button" (click)="loadProject.emit()">Load local</button>
-    <button type="button" (click)="exportNetlist.emit()">Download netlist</button>
-  </section>
-
-  <section class="group row">
-    <button type="button" [disabled]="!canUndo()" (click)="undo.emit()">Undo</button>
-    <button type="button" [disabled]="!canRedo()" (click)="redo.emit()">Redo</button>
+      }
+    </div>
   </section>
 </div>

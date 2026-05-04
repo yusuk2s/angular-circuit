@@ -1,1 +1,37 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+:root {
+	@include mat.theme(
+		(
+			color: (
+				theme-type: light,
+				primary: mat.$cyan-palette,
+				tertiary: mat.$orange-palette
+			)
+		)
+	);
+
+	--app-bg: #f6f8fb;
+	--panel-bg: #fbfdff;
+	--panel-border: #d5dee8;
+	--text-main: #17324f;
+	--text-muted: #4f6780;
+	--brand-strong: #0b4d75;
+	--brand-soft: #deedf6;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	min-height: 100%;
+}
+
+body {
+	background: var(--app-bg);
+	color: var(--text-main);
+	font-family: 'Space Grotesk', 'Noto Sans JP', sans-serif;
+}

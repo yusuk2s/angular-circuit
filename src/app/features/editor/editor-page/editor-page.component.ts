@@ -1,4 +1,6 @@
 import { Component, signal, computed, HostListener } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { NetlistExportService } from '../../../core/services/netlist-export.service';
 import { ProjectStorageService } from '../../../core/services/project-storage.service';
@@ -10,7 +12,8 @@ import { ToolMode, ToolboxComponent } from '../toolbox/toolbox.component';
 
 @Component({
   selector: 'app-editor-page',
-  imports: [ToolboxComponent, SchematicCanvasComponent, PropertiesPanelComponent],
+  standalone: true,
+  imports: [ToolboxComponent, SchematicCanvasComponent, PropertiesPanelComponent, MatIconModule, MatTooltipModule],
   templateUrl: './editor-page.component.html',
   styleUrl: './editor-page.component.scss'
 })

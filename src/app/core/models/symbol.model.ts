@@ -3,6 +3,7 @@ import { SymbolType } from './circuit.model';
 export interface SymbolBlueprint {
   type: SymbolType;
   label: string;
+  previewImage: string;
   defaultValue: string;
   prefix: string;
   pinOffsets: Array<{ name: string; x: number; y: number }>;
@@ -12,6 +13,7 @@ export const SYMBOL_LIBRARY: SymbolBlueprint[] = [
   {
     type: 'resistor',
     label: 'Resistor',
+    previewImage: '/symbols/resistor.webp',
     defaultValue: '1k',
     prefix: 'R',
     pinOffsets: [
@@ -22,6 +24,7 @@ export const SYMBOL_LIBRARY: SymbolBlueprint[] = [
   {
     type: 'capacitor',
     label: 'Capacitor',
+    previewImage: '/symbols/capacitor.webp',
     defaultValue: '1u',
     prefix: 'C',
     pinOffsets: [
@@ -32,6 +35,7 @@ export const SYMBOL_LIBRARY: SymbolBlueprint[] = [
   {
     type: 'inductor',
     label: 'Inductor',
+    previewImage: '/symbols/inductor.webp',
     defaultValue: '1m',
     prefix: 'L',
     pinOffsets: [
@@ -42,6 +46,7 @@ export const SYMBOL_LIBRARY: SymbolBlueprint[] = [
   {
     type: 'vdc',
     label: 'DC Voltage Source',
+    previewImage: '/symbols/vdc.webp',
     defaultValue: 'DC 5',
     prefix: 'V',
     pinOffsets: [
@@ -52,6 +57,7 @@ export const SYMBOL_LIBRARY: SymbolBlueprint[] = [
   {
     type: 'gnd',
     label: 'Ground',
+    previewImage: '/symbols/gnd.webp',
     defaultValue: '0',
     prefix: '0',
     pinOffsets: [{ name: '0', x: 0, y: -20 }]
