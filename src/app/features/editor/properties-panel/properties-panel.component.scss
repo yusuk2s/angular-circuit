@@ -4,17 +4,17 @@
 
 .panel {
   display: grid;
-  gap: 0.85rem;
-  border: 1px solid #d6dde5;
-  border-radius: 10px;
-  background: #f7fafc;
-  padding: 0.85rem;
+  gap: var(--panel-padding);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--panel-radius);
+  background: var(--panel-bg);
+  padding: var(--panel-padding);
 }
 
 h2 {
   margin: 0;
   font-size: 0.9rem;
-  color: #354960;
+  color: var(--theme-text-heading);
 }
 
 dl {
@@ -38,21 +38,21 @@ label {
 }
 
 input {
-  border: 1px solid #c6d0db;
-  border-radius: 8px;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var(--control-radius);
   padding: 0.5rem;
 }
 
 .danger {
-  border: 1px solid #b03f2f;
-  background: #fff0ed;
-  color: #7a2316;
-  border-radius: 8px;
+  border: 1px solid var(--theme-feedback-danger-border);
+  background: var(--theme-feedback-danger-bg);
+  color: var(--theme-feedback-danger-text);
+  border-radius: var(--control-radius);
   padding: 0.5rem;
   cursor: pointer;
 }
 
 .hint {
   margin: 0;
-  color: #4b6077;
+  color: var(--theme-text-subtle);
 }

@@ -4,16 +4,16 @@
 }
 
 .canvas-shell {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #fcfdff;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--panel-radius);
+  background: var(--theme-surface-canvas);
   overflow: hidden;
-  box-shadow: inset 0 1px 0 #ffffff;
+  box-shadow: var(--theme-shadow-canvas-inset);
 }
 
 .canvas {
   width: 100%;
-  height: min(72vh, 800px);
+  height: var(--editor-surface-height);
   display: block;
   cursor: crosshair;
 }
@@ -23,15 +23,15 @@ g {
 }
 
 g.selected {
-  filter: drop-shadow(0 0 2px #ff8b2a);
+  filter: drop-shadow(0 0 2px var(--theme-shadow-selected));
 }
 
 .ref {
   font: 600 15px 'Segoe UI', sans-serif;
-  fill: #112238;
+  fill: var(--theme-text-ref);
 }
 
 .value {
   font: 500 13px 'Segoe UI', sans-serif;
-  fill: #37506a;
+  fill: var(--theme-text-value);
 }

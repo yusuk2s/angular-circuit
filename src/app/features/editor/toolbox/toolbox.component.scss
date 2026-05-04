@@ -1,18 +1,23 @@
 :host {
   display: block;
+  height: 100%;
+  min-height: 0;
 }
 
 .toolbox {
   display: grid;
-  gap: 1rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--editor-layout-gap);
+  height: 100%;
+  min-height: 0;
 }
 
 .group {
   display: grid;
   gap: 0.5rem;
-  padding: 0.85rem;
+  padding: var(--panel-padding);
   border: 1px solid var(--panel-border);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   background: var(--panel-bg);
 }
 
@@ -25,15 +30,14 @@
 .symbols-group {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  max-height: 56dvh;
   min-height: 0;
 }
 
 button {
-  border: 1px solid var(--panel-border);
-  background: white;
+  border: 1px solid var(--panel-border-strong);
+  background: var(--theme-surface-control);
   color: var(--text-main);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   padding: 0.45rem 0.7rem;
   cursor: pointer;
 }
@@ -45,9 +49,9 @@ button:hover {
 .switchbox {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border: 1px solid #c6d0db;
+  border: 1px solid var(--panel-border-strong);
   border-radius: 999px;
-  background: #edf2f7;
+  background: var(--theme-surface-switch-track);
   padding: 0.18rem;
 }
 
@@ -56,30 +60,30 @@ button:hover {
   border-radius: 999px;
   text-align: center;
   font-weight: 600;
-  color: #4a5d74;
+  color: var(--theme-text-switch);
   background: transparent;
   transition: background-color 120ms ease, color 120ms ease;
 }
 
 .switch.active {
   color: var(--brand-strong);
-  background: #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 57, 99, 0.15);
+  background: var(--theme-surface-control);
+  box-shadow: var(--theme-shadow-control-active);
 }
 
 .symbol-filter {
   width: 100%;
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: var(--control-radius);
   padding: 0.45rem 0.6rem;
   font: inherit;
   color: var(--text-main);
-  background: #ffffff;
+  background: var(--theme-surface-control);
 }
 
 .symbol-filter:focus {
-  outline: 2px solid rgba(15, 79, 120, 0.2);
-  border-color: #8bb0c9;
+  outline: 2px solid var(--theme-focus-ring);
+  border-color: var(--theme-border-focus);
 }
 
 .symbol-scroll {
@@ -107,7 +111,7 @@ button:hover {
 
 .symbol-btn:hover {
   transform: translateY(-1px);
-  border-color: #aec4d4;
+  border-color: var(--theme-border-hover);
 }
 
 .symbol-btn img {

@@ -4,8 +4,8 @@
   min-height: 100dvh;
   overflow: hidden;
   background:
-    radial-gradient(circle at 0% 0%, #e1edf7 0%, transparent 40%),
-    radial-gradient(circle at 100% 100%, #fcefdc 0%, transparent 35%),
+    radial-gradient(circle at 0% 0%, var(--theme-bg-orb-a) 0%, transparent 40%),
+    radial-gradient(circle at 100% 100%, var(--theme-bg-orb-b) 0%, transparent 35%),
     var(--app-bg);
 }
 
@@ -13,8 +13,8 @@
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) 280px;
   grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 1rem;
-  padding: 1rem;
+  gap: var(--editor-layout-gap);
+  padding: var(--editor-layout-gap);
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -22,8 +22,8 @@
 
 .topbar {
   grid-column: 1 / -1;
-  background: linear-gradient(110deg, #0f4f78 0%, #2a6f94 100%);
-  color: #f8fcff;
+  background: linear-gradient(110deg, var(--theme-brand-header-start) 0%, var(--theme-brand-header-end) 100%);
+  color: var(--theme-brand-header-text);
   border-radius: 14px;
   padding: 1rem 1.25rem;
 }
@@ -36,7 +36,7 @@
 
 .topbar p {
   margin: 0.3rem 0 0;
-  color: #d9edff;
+  color: var(--theme-brand-header-subtext);
 }
 
 .actionbar {
@@ -56,7 +56,7 @@
   width: 36px;
   height: 36px;
   border: 1px solid var(--panel-border);
-  background: #ffffff;
+  background: var(--theme-surface-control);
   color: var(--text-main);
   border-radius: 9px;
   padding: 0;
@@ -66,7 +66,7 @@
 
 .action-btn:hover {
   background: var(--brand-soft);
-  border-color: #b8cddd;
+  border-color: var(--theme-border-action-hover);
   transform: translateY(-1px);
 }
 
@@ -95,6 +95,7 @@
 }
 
 .left {
+  height: var(--editor-surface-height);
   overflow: auto;
 }
 
@@ -104,11 +105,15 @@
   min-height: 0;
 }
 
+.center {
+  height: var(--editor-surface-height);
+}
+
 .right > section {
   border: 1px solid var(--panel-border);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   background: var(--panel-bg);
-  padding: 0.85rem;
+  padding: var(--panel-padding);
 }
 
 .right h2 {
@@ -125,7 +130,7 @@
 .status ul {
   margin: 0.5rem 0 0;
   padding-left: 1.1rem;
-  color: #7a2316;
+  color: var(--theme-feedback-danger-text);
 }
 
 .next-scope p {
