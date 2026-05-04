@@ -80,6 +80,24 @@ export class EditorStoreService {
     }));
   }
 
+  rotateSelected(): void {
+    const selectedId = this._selectedComponentId();
+    if (!selectedId) {
+      return;
+    }
+    this.pushUndo();
+    this._schematic.update((state) => ({
+      ...state,
+      components: state.components.map((component) => {
+        if (component.id === selectedId) {
+          const nextRotation = ((component.rotation + 90) % 360) as 0 | 90 | 180 | 270;
+          return { ...component, rotation: nextRotation };
+        }
+        return component;
+      })
+    }));
+  }
+
   moveSelected(raw: Point): void {
     const selectedId = this._selectedComponentId();
     if (!selectedId) {
@@ -306,16 +324,36 @@ export class EditorStoreService {
   }
 
   /**
+   * ピンのオフセット座標を回転角度に基づいて計算
+   * 回転は反時計方向（standard math convention）
+   */
+  private getRotatedPinOffset(
+    offsetX: number,
+    offsetY: number,
+    rotation: number
+  ): { x: number; y: number } {
+    const rad = (rotation * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    return {
+      x: Math.round(offsetX * cos - offsetY * sin),
+      y: Math.round(offsetX * sin + offsetY * cos)
+    };
+  }
+
+  /**
    * すべての接続済みピン位置を返す
    * ワイヤーの端点と一致するピンが「接続済み」と判定される
+   * 回転されたコンポーネントでも正しく計算される
    */
   getConnectedPins(): Set<{ componentId: string; pinId: string }> {
     const connected = new Set<{ componentId: string; pinId: string }>();
     for (const wire of this._schematic().wires) {
       for (const comp of this._schematic().components) {
         for (const pin of comp.pins) {
-          const pinX = comp.x + pin.offsetX;
-          const pinY = comp.y + pin.offsetY;
+          const rotated = this.getRotatedPinOffset(pin.offsetX, pin.offsetY, comp.rotation);
+          const pinX = comp.x + rotated.x;
+          const pinY = comp.y + rotated.y;
           if ((pinX === wire.from.x && pinY === wire.from.y) ||
               (pinX === wire.to.x && pinY === wire.to.y)) {
             connected.add({ componentId: comp.id, pinId: pin.id });

@@ -36,7 +36,7 @@
 
     @for (component of schematic().components; track component.id) {
       <g
-        [attr.transform]="'translate(' + component.x + ' ' + component.y + ')'"
+        [attr.transform]="'translate(' + component.x + ' ' + component.y + ') rotate(' + component.rotation + ')'"
         [class.selected]="isSelected(component)"
         (click)="onComponentClick($event, component.id)"
         (mousedown)="onDragStart($event, component.id)"

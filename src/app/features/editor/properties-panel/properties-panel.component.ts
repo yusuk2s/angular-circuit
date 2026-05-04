@@ -13,5 +13,6 @@ export class PropertiesPanelComponent {
   readonly selected = input<CircuitComponent | null>(null);
 
   readonly valueChanged = output<string>();
+  readonly rotate = output<void>();
   readonly delete = output<void>();
 }

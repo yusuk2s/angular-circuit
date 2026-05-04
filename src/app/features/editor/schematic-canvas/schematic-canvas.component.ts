@@ -58,18 +58,30 @@ export class SchematicCanvasComponent {
     this.componentSelected.emit(id);
   }
 
+  /** 回転を考慮したピン絶対座標を計算 */
+  private getRotatedPinPosition(component: CircuitComponent, pin: { offsetX: number; offsetY: number }): Point {
+    const rad = (component.rotation * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const rotatedX = pin.offsetX * cos - pin.offsetY * sin;
+    const rotatedY = pin.offsetX * sin + pin.offsetY * cos;
+    return {
+      x: component.x + Math.round(rotatedX),
+      y: component.y + Math.round(rotatedY)
+    };
+  }
+
   /** wireモード時にピン位置へスナップ。threshold は SVG座標ピクセル */
   private nearestPin(point: Point, threshold = 24): Point | null {
     let best: Point | null = null;
     let bestDist = threshold;
     for (const comp of this.schematic().components) {
       for (const pin of comp.pins) {
-        const px = comp.x + pin.offsetX;
-        const py = comp.y + pin.offsetY;
-        const dist = Math.hypot(point.x - px, point.y - py);
+        const pinPos = this.getRotatedPinPosition(comp, pin);
+        const dist = Math.hypot(point.x - pinPos.x, point.y - pinPos.y);
         if (dist < bestDist) {
           bestDist = dist;
-          best = { x: px, y: py };
+          best = { x: pinPos.x, y: pinPos.y };
         }
       }
     }
@@ -123,10 +135,10 @@ export class SchematicCanvasComponent {
 
   pinPosition(component: CircuitComponent, pinIndex: number): Point {
     const pin = component.pins[pinIndex];
-    return {
-      x: component.x + (pin?.offsetX ?? 0),
-      y: component.y + (pin?.offsetY ?? 0)
-    };
+    if (!pin) {
+      return { x: component.x, y: component.y };
+    }
+    return this.getRotatedPinPosition(component, pin);
   }
 
   private toCanvasPoint(event: MouseEvent): Point | null {

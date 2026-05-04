@@ -37,6 +37,7 @@
     <app-properties-panel
       [selected]="store.selectedComponent()"
       (valueChanged)="store.updateSelectedValue($event)"
+      (rotate)="store.rotateSelected()"
       (delete)="store.deleteSelected()"
     />
 

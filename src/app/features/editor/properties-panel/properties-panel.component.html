@@ -22,6 +22,7 @@
       </label>
     }
 
+    <button type="button" (click)="rotate.emit()">Rotate {{ component.rotation }}°</button>
     <button type="button" class="danger" (click)="delete.emit()">Delete selected</button>
   } @else {
     <p class="hint">Select a component to edit its properties.</p>
