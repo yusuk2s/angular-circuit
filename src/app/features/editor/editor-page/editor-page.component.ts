@@ -118,4 +118,24 @@ export class EditorPageComponent {
   onDeleteKey(): void {
     this.store.deleteSelected();
   }
+
+  @HostListener('window:keydown.control.z', ['$event'])
+  onUndo(event: Event): void {
+    event.preventDefault();
+    this.store.undo();
+  }
+
+  @HostListener('window:keydown.control.y', ['$event'])
+  onRedo(event: Event): void {
+    event.preventDefault();
+    this.store.redo();
+  }
+
+  @HostListener('window:keydown.escape')
+  onEscape(): void {
+    if (this.store.wireStart()) {
+      this.store.cancelWire();
+      this.status.set('Wire cancelled.');
+    }
+  }
 }
