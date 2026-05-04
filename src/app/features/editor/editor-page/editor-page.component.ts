@@ -27,6 +27,10 @@ export class EditorPageComponent {
   ) {}
 
   addSymbol(type: SymbolType): void {
+    // ワイヤーモード中でも安全に素子を追加できるよう select モードへ戻す
+    this.toolMode.set('select');
+    this.store.cancelWire();
+
     const x = 240 + (this.spawnIndex % 5) * 140;
     const y = 120 + Math.floor(this.spawnIndex / 5) * 140;
     this.spawnIndex += 1;

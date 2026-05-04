@@ -25,25 +25,52 @@ export class SchematicCanvasComponent {
   private draggingId: string | null = null;
 
   onCanvasClick(event: MouseEvent): void {
-    const point = this.toCanvasPoint(event);
-    if (!point) {
+    const raw = this.toCanvasPoint(event);
+    if (!raw) {
       return;
     }
+    const point = this.toolMode() === 'wire' ? (this.nearestPin(raw) ?? raw) : raw;
     this.canvasAction.emit(point);
   }
 
   onComponentClick(event: MouseEvent, id: string): void {
     event.stopPropagation();
+    if (this.toolMode() === 'wire') {
+      const raw = this.toCanvasPoint(event);
+      if (raw) {
+        this.canvasAction.emit(this.nearestPin(raw) ?? raw);
+      }
+      return;
+    }
     this.componentSelected.emit(id);
   }
 
   onDragStart(event: MouseEvent, id: string): void {
     if (this.toolMode() !== 'select') {
+      event.stopPropagation();
       return;
     }
     event.stopPropagation();
     this.draggingId = id;
     this.componentSelected.emit(id);
+  }
+
+  /** wireモード時にピン位置へスナップ。threshold は SVG座標ピクセル */
+  private nearestPin(point: Point, threshold = 24): Point | null {
+    let best: Point | null = null;
+    let bestDist = threshold;
+    for (const comp of this.schematic().components) {
+      for (const pin of comp.pins) {
+        const px = comp.x + pin.offsetX;
+        const py = comp.y + pin.offsetY;
+        const dist = Math.hypot(point.x - px, point.y - py);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = { x: px, y: py };
+        }
+      }
+    }
+    return best;
   }
 
   onMouseMove(event: MouseEvent): void {
