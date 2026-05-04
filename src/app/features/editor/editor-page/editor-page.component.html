@@ -1,0 +1,57 @@
+<div class="editor-layout">
+  <header class="topbar">
+    <h1>Angular Circuit MVP</h1>
+    <p>ngspice-first graphical editor (MVP)</p>
+  </header>
+
+  <aside class="left">
+    <app-toolbox
+      [activeTool]="toolMode()"
+      (chooseTool)="setTool($event)"
+      (addSymbol)="addSymbol($event)"
+      (exportNetlist)="exportNetlist()"
+      (saveProject)="saveProject()"
+      (loadProject)="loadProject()"
+      (undo)="store.undo()"
+      (redo)="store.redo()"
+    />
+  </aside>
+
+  <main class="center">
+    <app-schematic-canvas
+      [schematic]="store.schematic()"
+      [selectedComponentId]="store.selectedComponentId()"
+      [wireStart]="store.wireStart()"
+      [toolMode]="toolMode()"
+      (canvasAction)="onCanvasAction($event)"
+      (componentSelected)="store.selectComponent($event)"
+      (componentMoved)="onComponentMove($event)"
+      (componentMoveCompleted)="onComponentMoveCompleted()"
+    />
+  </main>
+
+  <aside class="right">
+    <app-properties-panel
+      [selected]="store.selectedComponent()"
+      (valueChanged)="store.updateSelectedValue($event)"
+      (delete)="store.deleteSelected()"
+    />
+
+    <section class="status">
+      <h2>Status</h2>
+      <p>{{ status() }}</p>
+      @if (!store.validateForExport().valid) {
+        <ul>
+          @for (error of store.validateForExport().errors; track error) {
+            <li>{{ error }}</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="next-scope">
+      <h2>Next phase</h2>
+      <p>Simulation execution in browser and waveform plotting are explicitly out of this MVP scope.</p>
+    </section>
+  </aside>
+</div>

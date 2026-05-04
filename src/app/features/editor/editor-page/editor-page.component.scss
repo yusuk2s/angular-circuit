@@ -1,0 +1,92 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 0% 0%, #f3f8ff 0%, transparent 38%),
+    radial-gradient(circle at 100% 100%, #fef3e4 0%, transparent 33%),
+    #f8fafb;
+}
+
+.editor-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 280px;
+  grid-template-rows: auto 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  min-height: 100vh;
+}
+
+.topbar {
+  grid-column: 1 / -1;
+  background: #133a63;
+  color: #f6fbff;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+}
+
+.topbar h1 {
+  margin: 0;
+  font: 700 1.4rem 'Segoe UI', sans-serif;
+}
+
+.topbar p {
+  margin: 0.3rem 0 0;
+  color: #d2e4fa;
+}
+
+.left,
+.right {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.right > section {
+  border: 1px solid #d6dde5;
+  border-radius: 10px;
+  background: #f7fafc;
+  padding: 0.85rem;
+}
+
+.right h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: #354960;
+}
+
+.status p {
+  margin: 0;
+  color: #1c3148;
+}
+
+.status ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  color: #7a2316;
+}
+
+.next-scope p {
+  margin: 0;
+  color: #415b76;
+}
+
+@media (max-width: 1200px) {
+  .editor-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .right {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .editor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .right {
+    grid-template-columns: 1fr;
+  }
+}

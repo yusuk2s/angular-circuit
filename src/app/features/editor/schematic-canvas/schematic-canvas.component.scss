@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.canvas-shell {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fcfdff;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.canvas {
+  width: 100%;
+  height: min(72vh, 800px);
+  display: block;
+  cursor: crosshair;
+}
+
+g {
+  cursor: pointer;
+}
+
+g.selected {
+  filter: drop-shadow(0 0 2px #ff8b2a);
+}
+
+.ref {
+  font: 600 15px 'Segoe UI', sans-serif;
+  fill: #112238;
+}
+
+.value {
+  font: 500 13px 'Segoe UI', sans-serif;
+  fill: #37506a;
+}

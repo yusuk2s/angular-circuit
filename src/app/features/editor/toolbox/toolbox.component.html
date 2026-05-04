@@ -1,0 +1,32 @@
+<div class="toolbox">
+  <section class="group">
+    <h2>Tools</h2>
+    <button type="button" [class.active]="activeTool() === 'select'" (click)="chooseTool.emit('select')">
+      Select
+    </button>
+    <button type="button" [class.active]="activeTool() === 'wire'" (click)="chooseTool.emit('wire')">
+      Wire
+    </button>
+  </section>
+
+  <section class="group">
+    <h2>Symbols</h2>
+    @for (symbol of symbols; track symbol.type) {
+      <button type="button" (click)="addSymbol.emit(symbol.type)">
+        {{ symbol.label }}
+      </button>
+    }
+  </section>
+
+  <section class="group">
+    <h2>Project</h2>
+    <button type="button" (click)="saveProject.emit()">Save local</button>
+    <button type="button" (click)="loadProject.emit()">Load local</button>
+    <button type="button" (click)="exportNetlist.emit()">Download netlist</button>
+  </section>
+
+  <section class="group row">
+    <button type="button" (click)="undo.emit()">Undo</button>
+    <button type="button" (click)="redo.emit()">Redo</button>
+  </section>
+</div>

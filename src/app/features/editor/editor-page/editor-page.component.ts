@@ -1,0 +1,95 @@
+import { Component, signal } from '@angular/core';
+
+import { NetlistExportService } from '../../../core/services/netlist-export.service';
+import { ProjectStorageService } from '../../../core/services/project-storage.service';
+import { Point, SymbolType } from '../../../core/models/circuit.model';
+import { EditorStoreService } from '../editor-store.service';
+import { PropertiesPanelComponent } from '../properties-panel/properties-panel.component';
+import { SchematicCanvasComponent } from '../schematic-canvas/schematic-canvas.component';
+import { ToolMode, ToolboxComponent } from '../toolbox/toolbox.component';
+
+@Component({
+  selector: 'app-editor-page',
+  imports: [ToolboxComponent, SchematicCanvasComponent, PropertiesPanelComponent],
+  templateUrl: './editor-page.component.html',
+  styleUrl: './editor-page.component.scss'
+})
+export class EditorPageComponent {
+  readonly toolMode = signal<ToolMode>('select');
+  readonly status = signal('Ready');
+
+  private spawnIndex = 0;
+
+  constructor(
+    readonly store: EditorStoreService,
+    private readonly netlistExport: NetlistExportService,
+    private readonly projectStorage: ProjectStorageService
+  ) {}
+
+  addSymbol(type: SymbolType): void {
+    const x = 240 + (this.spawnIndex % 5) * 140;
+    const y = 120 + Math.floor(this.spawnIndex / 5) * 140;
+    this.spawnIndex += 1;
+
+    this.store.addComponent(type, { x, y });
+    this.status.set(`${type} added.`);
+  }
+
+  setTool(mode: ToolMode): void {
+    this.toolMode.set(mode);
+    this.store.cancelWire();
+    this.status.set(`Tool: ${mode}`);
+  }
+
+  onCanvasAction(point: Point): void {
+    if (this.toolMode() === 'wire') {
+      if (this.store.wireStart()) {
+        this.store.commitWire(point);
+        this.status.set('Wire committed.');
+      } else {
+        this.store.beginWire(point);
+        this.status.set('Pick end point for wire.');
+      }
+      return;
+    }
+
+    this.store.selectComponent(null);
+  }
+
+  onComponentMove(event: { id: string; point: Point }): void {
+    this.store.selectComponent(event.id);
+    this.store.moveSelected(event.point);
+  }
+
+  onComponentMoveCompleted(): void {
+    this.store.finalizeMove();
+  }
+
+  exportNetlist(): void {
+    const validation = this.store.validateForExport();
+    if (!validation.valid) {
+      this.status.set(validation.errors.join(' | '));
+      return;
+    }
+
+    const netlist = this.netlistExport.toNgspiceNetlist(this.store.schematic(), 'AngularCircuitMVP');
+    this.projectStorage.downloadText('circuit.net', netlist);
+    this.status.set('Netlist downloaded.');
+  }
+
+  saveProject(): void {
+    this.projectStorage.saveToLocalStorage('Angular Circuit', this.store.schematic());
+    this.status.set('Project saved in local storage.');
+  }
+
+  loadProject(): void {
+    const project = this.projectStorage.loadFromLocalStorage();
+    if (!project) {
+      this.status.set('No valid local project found.');
+      return;
+    }
+
+    this.store.loadSchematic(project.schematic);
+    this.status.set(`Project loaded: ${project.title}`);
+  }
+}

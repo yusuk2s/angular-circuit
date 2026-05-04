@@ -1,0 +1,29 @@
+<section class="panel">
+  <h2>Properties</h2>
+
+  @if (selected(); as component) {
+    <dl>
+      <dt>Reference</dt>
+      <dd>{{ component.ref }}</dd>
+
+      <dt>Type</dt>
+      <dd>{{ component.type }}</dd>
+    </dl>
+
+    @if (component.type !== 'gnd') {
+      <label>
+        Value
+        <input
+          type="text"
+          [ngModel]="component.value"
+          (ngModelChange)="valueChanged.emit($event)"
+          placeholder="Enter value"
+        />
+      </label>
+    }
+
+    <button type="button" class="danger" (click)="delete.emit()">Delete selected</button>
+  } @else {
+    <p class="hint">Select a component to edit its properties.</p>
+  }
+</section>
